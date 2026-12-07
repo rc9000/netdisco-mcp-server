@@ -1,0 +1,8 @@
+# Local demo only. The web UI uses Netdisco's built-in guest admin account.
+database:
+  name: netdisco
+  user: netdisco
+  pass: netdisco
+no_auth: true
+schedule: null
+health_path: /health

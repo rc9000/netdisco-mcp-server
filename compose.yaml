@@ -1,0 +1,137 @@
+# Disposable, local-only demo; credentials and sample data are public.
+x-netdisco-environment: &netdisco-environment
+  NETDISCO_DB_HOST: netdisco-postgresql
+  NETDISCO_DB_NAME: netdisco
+  NETDISCO_DB_USER: netdisco
+  NETDISCO_DB_PASS: netdisco
+  NETDISCO_CURRENT_PG_VERSION: '18'
+
+services:
+  netdisco-postgresql:
+    image: netdisco/netdisco:latest-postgresql
+    hostname: netdisco-postgresql
+    shm_size: 128mb
+    environment: *netdisco-environment
+    volumes:
+      - netdisco-postgresql:/var/lib/postgresql
+
+  netdisco-db-init:
+    image: netdisco/netdisco:latest-backend
+    entrypoint: ''
+    command: /home/netdisco/bin/netdisco-env /home/netdisco/bin/netdisco-updatedb.sh
+    user: postgres
+    environment:
+      <<: *netdisco-environment
+      DEPLOY_ADMIN_USER: 'YES'
+    volumes:
+      - netdisco-postgresql:/var/lib/pgversions/new
+      - netdisco-pg13:/var/lib/pgversions/pg13
+      - ./demo/deployment.yml:/home/netdisco/environments/deployment.yml:ro
+    depends_on:
+      netdisco-postgresql:
+        condition: service_healthy
+
+  netdisco-seed:
+    image: netdisco/netdisco:latest-backend
+    entrypoint: ''
+    command: /home/netdisco/bin/netdisco-env psql -X -v ON_ERROR_STOP=1 -f /demo/seed.sql
+    environment: *netdisco-environment
+    volumes:
+      - ./demo/deployment.yml:/home/netdisco/environments/deployment.yml:ro
+      - ./demo/seed.sql:/demo/seed.sql:ro
+    depends_on:
+      netdisco-db-init:
+        condition: service_completed_successfully
+
+  netdisco-web:
+    image: netdisco/netdisco:latest-web
+    init: true
+    environment: *netdisco-environment
+    volumes:
+      - ./demo/deployment.yml:/home/netdisco/environments/deployment.yml:ro
+    ports:
+      - "127.0.0.1:5000:5000"
+    depends_on:
+      netdisco-seed:
+        condition: service_completed_successfully
+
+  netdisco-backend:
+    image: netdisco/netdisco:latest-backend
+    init: true
+    environment: *netdisco-environment
+    volumes:
+      - ./demo/deployment.yml:/home/netdisco/environments/deployment.yml:ro
+    depends_on:
+      netdisco-seed:
+        condition: service_completed_successfully
+
+  mcp:
+    build: .
+    environment:
+      NETDISCO_URL: http://netdisco-web:5000
+      NETDISCO_API_KEY: 0123456789abcdef0123456789abcdef
+      MCP_BEARER_TOKEN: demo-mcp-token
+      MCP_HOST: 0.0.0.0
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      netdisco-web:
+        condition: service_started
+
+  ollama:
+    image: ollama/ollama:latest
+    volumes:
+      - ollama-models:/root/.ollama
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 10s
+
+  ollama-pull:
+    image: ollama/ollama:latest
+    entrypoint: ["/bin/ollama"]
+    command: ["pull", "qwen2.5:1.5b"]
+    environment:
+      OLLAMA_HOST: http://ollama:11434
+    depends_on:
+      ollama:
+        condition: service_healthy
+
+  open-webui:
+    image: ghcr.io/open-webui/open-webui:main
+    environment:
+      OLLAMA_BASE_URL: http://ollama:11434
+      ENABLE_OPENAI_API: 'false'
+      WEBUI_AUTH: 'false'
+      WEBUI_SECRET_KEY: demo-open-webui-secret-key
+      DEFAULT_MODELS: qwen2.5:1.5b
+      TOOL_SERVER_CONNECTIONS: >-
+        [{"type":"mcp","url":"http://mcp:8000/mcp","auth_type":"bearer","key":"demo-mcp-token","config":{"enable":true},"info":{"id":"netdisco","name":"Netdisco","description":"Netdisco device and node lookup"}}]
+    ports:
+      - "127.0.0.1:3000:8080"
+    volumes:
+      - open-webui-data:/app/backend/data
+    depends_on:
+      ollama-pull:
+        condition: service_completed_successfully
+      mcp:
+        condition: service_started
+
+  smoke:
+    profiles: [check]
+    build: .
+    command: ["python", "demo/smoke.py"]
+    environment:
+      MCP_URL: http://mcp:8000/mcp
+      MCP_BEARER_TOKEN: demo-mcp-token
+    depends_on:
+      mcp:
+        condition: service_started
+
+volumes:
+  netdisco-postgresql:
+  netdisco-pg13:
+  ollama-models:
+  open-webui-data:
