@@ -50,7 +50,7 @@ services:
     volumes:
       - ./demo/deployment.yml:/home/netdisco/environments/deployment.yml:ro
     ports:
-      - "127.0.0.1:5000:5000"
+      - "127.0.0.1:5050:5000"
     depends_on:
       netdisco-seed:
         condition: service_completed_successfully
@@ -103,12 +103,16 @@ services:
     image: ghcr.io/open-webui/open-webui:main
     environment:
       OLLAMA_BASE_URL: http://ollama:11434
-      ENABLE_OPENAI_API: 'false'
+      ENABLE_OPENAI_API: 'true'
+      OPENAI_API_BASE_URL: https://api.openai.com/v1
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      # Read connection settings from Compose, including on existing volumes.
+      ENABLE_PERSISTENT_CONFIG: 'false'
       WEBUI_AUTH: 'false'
       WEBUI_SECRET_KEY: demo-open-webui-secret-key
       DEFAULT_MODELS: qwen2.5:1.5b
       TOOL_SERVER_CONNECTIONS: >-
-        [{"type":"mcp","url":"http://mcp:8000/mcp","auth_type":"bearer","key":"demo-mcp-token","config":{"enable":true},"info":{"id":"netdisco","name":"Netdisco","description":"Netdisco device and node lookup"}}]
+        [{"type":"mcp","path":"","url":"http://mcp:8000/mcp","auth_type":"bearer","key":"demo-mcp-token","config":{"enable":true},"info":{"id":"netdisco","name":"Netdisco","description":"Netdisco device and node lookup"}}]
     ports:
       - "127.0.0.1:3000:8080"
     volumes:
