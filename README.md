@@ -99,6 +99,26 @@ Example tool calls: `device_info({"device":"switch1"})`, `device_ports({"device"
 
 Run tests with `pytest`. Core feature tests are in `tests/specification`; other tests are in `tests/other`.
 
+## Deploy the standalone MCP container
+
+GitHub Actions publishes the root Dockerfile to `ghcr.io/rc9000/netdisco-mcp-server`
+on pushes to `main`. You can also run **Publish MCP image** manually on `main`.
+Each build publishes `latest` and `sha-<full-commit-sha>` for Linux amd64 and arm64.
+For repeatable deployments, pin the image digest. Publishing uses the repository's
+automatic GitHub token with package write access. For a private package, give
+the deployment account read access and log Docker in to GHCR with a classic
+personal access token scoped to `read:packages`.
+
+Supply `NETDISCO_URL`, `NETDISCO_API_KEY`, and `MCP_BEARER_TOKEN` in the
+deployment environment. To serve the MCP endpoint behind a local HTTPS proxy, run
+
+```sh
+docker run -d --name netdisco-mcp --restart unless-stopped \
+  -p 127.0.0.1:8000:8000 -e MCP_HOST=0.0.0.0 \
+  -e NETDISCO_URL -e NETDISCO_API_KEY -e MCP_BEARER_TOKEN \
+  ghcr.io/rc9000/netdisco-mcp-server:latest
+```
+
 ## Try it with Docker Compose
 
 This disposable demo follows the [Netdisco Docker deployment](https://github.com/netdisco/netdisco-docker) and starts PostgreSQL, Netdisco's schema initializer, web and backend services, a seed job, and this MCP server. It uses public, hardcoded credentials and enables Netdisco's guest admin UI. Both published ports bind to localhost; use the demo only on a trusted machine.
