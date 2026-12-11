@@ -20,7 +20,7 @@ def test_http_auth_and_mcp_tools():
         headers = {"Authorization": "Bearer secret", "Accept": "application/json, text/event-stream"}
         response = client.post("/mcp", headers=headers, json={"jsonrpc": "2.0", "id": 1, "method": "tools/list", "params": {}})
         assert response.status_code == 200, response.text
-        assert {tool["name"] for tool in response.json()["result"]["tools"]} == {"device_info", "device_ports", "search_mac", "search_ip"}
+        assert {tool["name"] for tool in response.json()["result"]["tools"]} >= {"device_info", "device_ports", "search_mac", "search_ip", "search_device", "search_node", "search_port", "search_vlan"}
         response = client.post("/mcp", headers=headers, json={"jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": {"name": "device_info", "arguments": {"device": "switch"}}})
         assert response.status_code == 200
         assert json.loads(response.json()["result"]["content"][0]["text"])["device"]["model"] == "test"
@@ -88,3 +88,29 @@ def test_custom_ca_configuration(monkeypatch):
     server.main()
     assert observed["ca"] == "/custom/ca.pem"
     assert observed["verify"] == "/custom/ca.pem"
+
+
+@pytest.mark.parametrize('kind,payload,expected', [
+    ('device', '[{"ip":"192.0.2.1"}]', [{'ip': '192.0.2.1'}]),
+    ('node', None, {}), ('port', None, []), ('vlan', [], []),
+])
+async def test_search_response_compatibility(kind, payload, expected):
+    api = Netdisco('https://example.org', 'key', transport=httpx.MockTransport(
+        lambda request: httpx.Response(200, json=payload)))
+    assert (await api.search(kind, 'example'))['results'] == expected
+    await api.close()
+
+
+async def test_search_requires_query_or_bounded_device_listing():
+    api = Netdisco('https://example.org', 'key', transport=httpx.MockTransport(
+        lambda request: httpx.Response(200, json=[])))
+    for kind, q in [('device', None), ('node', None), ('port', ''), ('vlan', '  ')]:
+        with pytest.raises(NetdiscoError):
+            await api.search(kind, q)
+    assert await api.search('device', None, limit=10, offset=0) == {'results': []}
+    assert await api.search('device', None, vendor='Tyrell') == {'results': []}
+    with pytest.raises(NetdiscoError):
+        await api.object_get('object/device/{ip}', ip='bradbury-router')
+    with pytest.raises(NetdiscoError):
+        await api.object_get('object/device/{ip}/port/{port}', ip='203.0.113.1', port='..')
+    await api.close()

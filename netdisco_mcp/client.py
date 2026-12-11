@@ -1,11 +1,14 @@
 """Netdisco API access and the read-only operations exposed by MCP."""
 
+import asyncio
 import ipaddress
 import json
 import re
 from urllib.parse import quote, urlsplit
 
 import httpx
+
+from .object_tools import OBJECT_ROUTES
 
 
 class NetdiscoError(Exception):
@@ -72,6 +75,61 @@ class Netdisco:
             return None, candidates
         return candidates[0]["ip"], candidates
 
+    async def search(self, kind: str, q: str | None, **filters):
+        """Forward documented search parameters without normalizing fuzzy queries."""
+        if kind not in {"device", "node", "port", "vlan"}:
+            raise NetdiscoError("Unknown search type")
+        params = {key: value for key, value in filters.items() if value is not None}
+        if q is not None:
+            if not q.strip():
+                raise NetdiscoError("Search q must not be empty")
+            params["q"] = q.strip()
+        elif kind != "device" or not (
+            any(params.get(key) for key in (
+                "name", "location", "dns", "ip", "description", "mac", "model",
+                "os", "os_ver", "vendor", "layers"
+            )) or (params.get("limit") is not None and params.get("offset") is not None)
+        ):
+            raise NetdiscoError("Provide q, a device filter, or both limit and offset for device listing")
+        # Perl treats the string 'false' as true. Explicit 0 also overrides
+        # upstream defaults such as deviceports=true and partial=true.
+        params = {key: ("1" if value else "0") if isinstance(value, bool) else value
+                  for key, value in params.items()}
+        result = await self.get("search/" + kind, params)
+        if isinstance(result, str):
+            try:
+                result = json.loads(result)
+            except ValueError as exc:
+                raise NetdiscoError("Netdisco returned invalid search JSON") from exc
+        if result is None or result == []:
+            result = {} if kind == "node" else []
+        expected = dict if kind == "node" else list
+        if not isinstance(result, expected):
+            raise NetdiscoError("Netdisco returned an unexpected search response")
+        return {"results": result}
+
+    async def all_search(self, q: str, archived: bool = False):
+        if not q.strip():
+            raise NetdiscoError("Search q must not be empty")
+        q = q.strip()
+
+        async def run(kind, **filters):
+            try:
+                return (await self.search(kind, q, **filters))["results"], None
+            except NetdiscoError as exc:
+                return None, str(exc)
+
+        kinds = ("device", "node", "vlan")
+        responses = await asyncio.gather(
+            run("device"),
+            run("node", partial=True, deviceports=True, port_context=True, archived=archived),
+            run("vlan"),
+        )
+        results = {kind: result for kind, (result, _) in zip(kinds, responses)}
+        errors = {kind: error for kind, (_, error) in zip(kinds, responses) if error is not None}
+        return {"q": q, "status": "error" if len(errors) == 3 else "partial" if errors else "ok",
+                "results": results, "errors": errors}
+
     async def device(self, query, ports=False):
         ip, candidates = await self.resolve(query)
         if ip is None:
@@ -82,6 +140,27 @@ class Netdisco:
         if not isinstance(result, expected):
             raise NetdiscoError("Netdisco returned an unexpected device response")
         return {"status": "ok", "device_ip": ip, "ports" if ports else "device": result}
+
+    async def object_get(self, route: str, **arguments):
+        if route not in {entry[0] for entry in OBJECT_ROUTES.values()}:
+            raise NetdiscoError("Unknown object route")
+        path = route
+        params = dict(arguments)
+        for key in ("ip", "port", "vlan"):
+            if "{" + key + "}" not in path:
+                continue
+            value = str(params.pop(key, "")).strip()
+            if key == "ip":
+                try:
+                    value = str(ipaddress.ip_address(value))
+                except ValueError as exc:
+                    raise NetdiscoError("Expected a canonical device IPv4 or IPv6 address from search_device") from exc
+            if not value or value in {".", ".."}:
+                raise NetdiscoError("Object identifiers must not be empty or dot path segments")
+            path = path.replace("{" + key + "}", quote(value, safe=""))
+        params = {key: ("1" if value else "0") if isinstance(value, bool) else value
+                  for key, value in params.items() if value is not None}
+        return {"results": await self.get(path, params)}
 
     async def node(self, query, archived=False, context=False):
         params = {"q": query}

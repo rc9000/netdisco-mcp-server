@@ -7,6 +7,74 @@ A read-only MCP server backed by Netdisco's REST API. Its core features are:
 - **MAC search:** show switch-port sightings and related details for a MAC address.
 - **IP search:** find IP-to-MAC records and look up each MAC's port sightings.
 
+- **Fuzzy search:** `search_device`, `search_node`, `search_port`, and `search_vlan` expose all four Search APIs and their filters. New search tools return upstream data under `results`.
+- **Combined search:** `all_netdisco_search(q="origami")` runs device, node, and VLAN searches concurrently with the same query. It returns `results.device` (list), `results.node` (object), and `results.vlan` (list), preserving each API's data and any overlapping matches. Node partial matching and port context are enabled; `archived=true` includes historical node records. `status` is `ok`, `partial`, or `error`; failed categories are null with messages in `errors`, while successful empty categories mean no matches. Port search is not included.
+- **Object reads:** 29 `get_*` tools expose every GET in the API's Objects section. These use exact identifiers and return upstream JSON under `results`.
+
+### Netdisco context for clients
+
+Server initialization instructions explain that **devices** are infrastructure
+Netdisco discovers/manages through SNMP and other networking protocols, while
+**nodes** are endpoints such as PCs and printers observed through MAC tables and
+IP-to-MAC mappings. Relevant tool descriptions repeat this guidance. The same
+reference is available as the MCP resource `netdisco://guide`, including how to
+follow node sightings to a switch and port and use search results for object GETs.
+Clients decide whether to include server instructions or retrieve resources;
+the guidance in tool descriptions is available during tool discovery.
+
+### Search queries
+
+The tools follow the [Netdisco API specification](https://netdisco-demo-jyxhs.ondigitalocean.app/swagger-ui/).
+Fuzzy means partial/wildcard matching, not spelling correction; the rules differ by endpoint.
+
+| Tool | What `q` accepts |
+| --- | --- |
+| `search_device` | Partial device contact, serial, chassis ID, module serials, location, name, description, DNS, or any IP alias. Additional filters support IP/CIDR, interface MAC, exact model/OS/version/vendor, and OSI layer. Omit `q` with a filter or both `limit` and `offset` for paginated inventory. |
+| `search_node` | MAC, IPv4/IPv6, or hostname without its domain suffix. Supports SQL `%`/`_` and `*` wildcards; `partial=true` by default adds partial matching without wildcards. Includes optional archived/date-range, vendor, device-port MAC, and topology-context filters. |
+| `search_port` | Port name/label, VLAN number, or interface MAC. Partial text matching defaults on; `descr=true` also searches interface descriptions/identifiers. Supports uplink and Ethernet filters. Attached-client MACs belong in `search_node`. |
+| `search_vlan` | VLAN name or numeric ID. Returns devices carrying the VLAN; no partial-match flag is documented. |
+
+### From a search to an object GET
+
+Searches discover identifiers; object tools retrieve records using those identifiers:
+
+```text
+search_device(q="bradbury")
+  -> results[].ip = "203.0.113.1" (choose the intended match)
+get_device(ip="203.0.113.1")
+get_device_ports(ip="203.0.113.1")
+  -> results[].port = "GigabitEthernet0/5"
+get_port(ip="203.0.113.1", port="GigabitEthernet0/5")
+get_port_active_nodes(ip="203.0.113.1", port="GigabitEthernet0/5")
+```
+
+Use the canonical device `ip`, not an arbitrary interface alias or a client's IP.
+For port lookups, use the exact `port` field, not the descriptive `name`.
+`search_port` supplies `ip` and `port`; node sightings supply `switch` and `port`.
+`search_vlan` finds devices; use their VLAN records to obtain numeric VLAN IDs for
+`get_vlan_nodes(vlan=30)`. No GET performs fuzzy matching. The existing
+`device_info` and `device_ports` helpers combine device search and GET when there
+is a single match, and otherwise return candidates.
+
+| Object tools | Records returned |
+| --- | --- |
+| `get_device` | Device details |
+| `get_device_ports`, `get_device_device_ips` | Interfaces and IP aliases |
+| `get_device_modules`, `get_device_power_modules`, `get_device_powered_ports` | Hardware modules, PoE module status/statistics, and powered ports |
+| `get_device_vlans`, `get_device_port_vlans`, `get_device_vrfs` | VLANs, port VLAN memberships, and VRFs |
+| `get_device_wireless_ports`, `get_device_ssids` | Wireless ports and SSIDs |
+| `get_device_neighbors` | Layer-2 neighbors, with `scope` (`all`, `cloud`, `depth`), `hops`, and optional numeric `vlan` |
+| `get_device_nodes`, `get_vlan_nodes` | Node records, with `active_only` and optional `include="wireless,ips,netbios,manufacturer"`; device nodes also support `port_context` |
+| `get_port` | One exact interface |
+| `get_port_nodes`, `get_port_active_nodes`, `get_port_nodes_with_age`, `get_port_active_nodes_with_age`, `get_port_last_node` | Port sightings and age/history variants |
+| `get_port_vlans`, `get_port_port_vlans` | Port VLAN relations and membership records |
+| `get_port_ssid`, `get_port_wireless` | Port SSID and wireless details |
+| `get_port_power`, `get_port_neighbor`, `get_port_agg_master`, `get_port_properties`, `get_port_logs` | Port power, neighbor, aggregation master, properties, and logs |
+
+Every tool description includes its search-to-GET steps. Missing relations may
+return empty results, null, or an upstream HTTP 404 error; response shapes follow Netdisco. Only GET endpoints
+are exposed—no object writes or queued jobs.
+
 Results can contain multiple sightings, historical timestamps, and incomplete data. Device searches return candidates when ambiguous. Node searches default to active records; set `archived` to `true` to include archived records.
 
 ## Setup

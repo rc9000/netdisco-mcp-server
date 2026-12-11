@@ -1,0 +1,1039 @@
+{
+  "source": "https://netdisco-demo-jyxhs.ondigitalocean.app/swagger.json",
+  "paths": {
+    "/api/v1/object/device/{ip}": {
+      "get": {
+        "parameters": [
+          {
+            "required": 1,
+            "description": "Canonical IP of the Device. Use Search methods to find this.",
+            "in": "path",
+            "type": "string",
+            "name": "ip"
+          }
+        ],
+        "responses": {
+          "default": {}
+        },
+        "description": "Returns a row from the device table",
+        "tags": [
+          "Objects"
+        ]
+      }
+    },
+    "/api/v1/object/device/{ip}/port/{port}/nodes": {
+      "get": {
+        "tags": [
+          "Objects"
+        ],
+        "description": "Returns nodes rows for a given port",
+        "responses": {
+          "default": {}
+        },
+        "parameters": [
+          {
+            "type": "string",
+            "name": "ip",
+            "required": 1,
+            "description": "Canonical IP of the Device. Use Search methods to find this.",
+            "in": "path"
+          },
+          {
+            "required": 1,
+            "in": "path",
+            "description": "Name of the port. Use the \".../device/{ip}/ports\" method to find these.",
+            "type": "string",
+            "name": "port"
+          }
+        ]
+      }
+    },
+    "/api/v1/object/device/{ip}/power_modules": {
+      "get": {
+        "responses": {
+          "default": {}
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "description": "Canonical IP of the Device. Use Search methods to find this.",
+            "required": 1,
+            "name": "ip",
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "Objects"
+        ],
+        "description": "Returns PoE module status and aggregated port statistics for a given device"
+      }
+    },
+    "/api/v1/object/device/{ip}/vrfs": {
+      "get": {
+        "parameters": [
+          {
+            "required": 1,
+            "description": "Canonical IP of the Device. Use Search methods to find this.",
+            "in": "path",
+            "type": "string",
+            "name": "ip"
+          }
+        ],
+        "responses": {
+          "default": {}
+        },
+        "description": "Returns vrfs rows for a given device",
+        "tags": [
+          "Objects"
+        ]
+      }
+    },
+    "/api/v1/object/vlan/{vlan}/nodes": {
+      "get": {
+        "description": "Returns the nodes found in a given VLAN",
+        "tags": [
+          "Objects"
+        ],
+        "parameters": [
+          {
+            "name": "vlan",
+            "type": "integer",
+            "in": "path",
+            "description": "VLAN number",
+            "required": 1
+          },
+          {
+            "type": "boolean",
+            "default": "true",
+            "name": "active_only",
+            "in": "query",
+            "description": "Restrict results to active Nodes only"
+          },
+          {
+            "type": "string",
+            "description": "Comma-separated list of related rows to embed in each Node: wireless (node_wireless - SSID, signal, rates), ips (node_ip), netbios (node_nbt), manufacturer (vendor from the OUI). Omitted by default.",
+            "name": "include",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "default": {}
+        }
+      }
+    },
+    "/api/v1/object/device/{ip}/port/{port}/nodes_with_age": {
+      "get": {
+        "responses": {
+          "default": {}
+        },
+        "parameters": [
+          {
+            "description": "Canonical IP of the Device. Use Search methods to find this.",
+            "in": "path",
+            "required": 1,
+            "name": "ip",
+            "type": "string"
+          },
+          {
+            "required": 1,
+            "in": "path",
+            "description": "Name of the port. Use the \".../device/{ip}/ports\" method to find these.",
+            "type": "string",
+            "name": "port"
+          }
+        ],
+        "tags": [
+          "Objects"
+        ],
+        "description": "Returns nodes_with_age rows for a given port"
+      }
+    },
+    "/api/v1/object/device/{ip}/port/{port}/ssid": {
+      "get": {
+        "description": "Returns ssid rows for a given port",
+        "tags": [
+          "Objects"
+        ],
+        "parameters": [
+          {
+            "required": 1,
+            "description": "Canonical IP of the Device. Use Search methods to find this.",
+            "in": "path",
+            "type": "string",
+            "name": "ip"
+          },
+          {
+            "in": "path",
+            "description": "Name of the port. Use the \".../device/{ip}/ports\" method to find these.",
+            "required": 1,
+            "name": "port",
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "default": {}
+        }
+      }
+    },
+    "/api/v1/object/device/{ip}/port/{port}/active_nodes": {
+      "get": {
+        "description": "Returns active_nodes rows for a given port",
+        "tags": [
+          "Objects"
+        ],
+        "parameters": [
+          {
+            "type": "string",
+            "name": "ip",
+            "required": 1,
+            "in": "path",
+            "description": "Canonical IP of the Device. Use Search methods to find this."
+          },
+          {
+            "name": "port",
+            "type": "string",
+            "in": "path",
+            "description": "Name of the port. Use the \".../device/{ip}/ports\" method to find these.",
+            "required": 1
+          }
+        ],
+        "responses": {
+          "default": {}
+        }
+      }
+    },
+    "/api/v1/object/device/{ip}/port/{port}": {
+      "get": {
+        "parameters": [
+          {
+            "name": "ip",
+            "type": "string",
+            "in": "path",
+            "description": "Canonical IP of the Device. Use Search methods to find this.",
+            "required": 1
+          },
+          {
+            "name": "port",
+            "type": "string",
+            "in": "path",
+            "description": "Name of the port. Use the \".../device/{ip}/ports\" method to find these.",
+            "required": 1
+          }
+        ],
+        "responses": {
+          "default": {}
+        },
+        "description": "Returns a row from the device_port table",
+        "tags": [
+          "Objects"
+        ]
+      }
+    },
+    "/api/v1/object/device/{ip}/wireless_ports": {
+      "get": {
+        "description": "Returns wireless_ports rows for a given device",
+        "tags": [
+          "Objects"
+        ],
+        "parameters": [
+          {
+            "required": 1,
+            "in": "path",
+            "description": "Canonical IP of the Device. Use Search methods to find this.",
+            "type": "string",
+            "name": "ip"
+          }
+        ],
+        "responses": {
+          "default": {}
+        }
+      }
+    },
+    "/api/v1/object/device/{ip}/port/{port}/wireless": {
+      "get": {
+        "description": "Returns the related wireless table entry for a given port",
+        "tags": [
+          "Objects"
+        ],
+        "parameters": [
+          {
+            "required": 1,
+            "description": "Canonical IP of the Device. Use Search methods to find this.",
+            "in": "path",
+            "type": "string",
+            "name": "ip"
+          },
+          {
+            "required": 1,
+            "description": "Name of the port. Use the \".../device/{ip}/ports\" method to find these.",
+            "in": "path",
+            "type": "string",
+            "name": "port"
+          }
+        ],
+        "responses": {
+          "default": {}
+        }
+      }
+    },
+    "/api/v1/object/device/{ip}/port/{port}/agg_master": {
+      "get": {
+        "parameters": [
+          {
+            "required": 1,
+            "in": "path",
+            "description": "Canonical IP of the Device. Use Search methods to find this.",
+            "type": "string",
+            "name": "ip"
+          },
+          {
+            "description": "Name of the port. Use the \".../device/{ip}/ports\" method to find these.",
+            "in": "path",
+            "required": 1,
+            "name": "port",
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "default": {}
+        },
+        "description": "Returns the related agg_master table entry for a given port",
+        "tags": [
+          "Objects"
+        ]
+      }
+    },
+    "/api/v1/object/device/{ip}/vlans": {
+      "get": {
+        "parameters": [
+          {
+            "required": 1,
+            "description": "Canonical IP of the Device. Use Search methods to find this.",
+            "in": "path",
+            "type": "string",
+            "name": "ip"
+          }
+        ],
+        "responses": {
+          "default": {}
+        },
+        "description": "Returns vlans rows for a given device",
+        "tags": [
+          "Objects"
+        ]
+      }
+    },
+    "/api/v1/object/device/{ip}/port_vlans": {
+      "get": {
+        "parameters": [
+          {
+            "type": "string",
+            "name": "ip",
+            "required": 1,
+            "in": "path",
+            "description": "Canonical IP of the Device. Use Search methods to find this."
+          }
+        ],
+        "responses": {
+          "default": {}
+        },
+        "description": "Returns port_vlans rows for a given device",
+        "tags": [
+          "Objects"
+        ]
+      }
+    },
+    "/api/v1/object/device/{ip}/port/{port}/last_node": {
+      "get": {
+        "description": "Returns the related last_node table entry for a given port",
+        "tags": [
+          "Objects"
+        ],
+        "parameters": [
+          {
+            "required": 1,
+            "in": "path",
+            "description": "Canonical IP of the Device. Use Search methods to find this.",
+            "type": "string",
+            "name": "ip"
+          },
+          {
+            "name": "port",
+            "type": "string",
+            "in": "path",
+            "description": "Name of the port. Use the \".../device/{ip}/ports\" method to find these.",
+            "required": 1
+          }
+        ],
+        "responses": {
+          "default": {}
+        }
+      }
+    },
+    "/api/v1/object/device/{ip}/port/{port}/vlans": {
+      "get": {
+        "tags": [
+          "Objects"
+        ],
+        "description": "Returns vlans rows for a given port",
+        "responses": {
+          "default": {}
+        },
+        "parameters": [
+          {
+            "required": 1,
+            "in": "path",
+            "description": "Canonical IP of the Device. Use Search methods to find this.",
+            "type": "string",
+            "name": "ip"
+          },
+          {
+            "type": "string",
+            "name": "port",
+            "required": 1,
+            "description": "Name of the port. Use the \".../device/{ip}/ports\" method to find these.",
+            "in": "path"
+          }
+        ]
+      }
+    },
+    "/api/v1/search/device": {
+      "get": {
+        "parameters": [
+          {
+            "type": "string",
+            "in": "query",
+            "name": "q",
+            "description": "Partial match of Device contact, serial, chassis ID, module serials, location, name, description, dns, or any IP alias. Optional if \"limit\" and \"offset\" are both given, to return all devices."
+          },
+          {
+            "name": "name",
+            "in": "query",
+            "description": "Partial match of the Device name",
+            "type": "string"
+          },
+          {
+            "type": "string",
+            "description": "Partial match of the Device location",
+            "name": "location",
+            "in": "query"
+          },
+          {
+            "in": "query",
+            "name": "dns",
+            "description": "Partial match of any of the Device IP aliases",
+            "type": "string"
+          },
+          {
+            "description": "IP or IP Prefix within which the Device must have an interface address",
+            "in": "query",
+            "name": "ip",
+            "type": "string"
+          },
+          {
+            "description": "Partial match of the Device description",
+            "in": "query",
+            "name": "description",
+            "type": "string"
+          },
+          {
+            "in": "query",
+            "name": "mac",
+            "description": "MAC Address of the Device or any of its Interfaces",
+            "type": "string"
+          },
+          {
+            "type": "string",
+            "name": "model",
+            "in": "query",
+            "description": "Exact match of the Device model"
+          },
+          {
+            "type": "string",
+            "description": "Exact match of the Device operating system",
+            "in": "query",
+            "name": "os"
+          },
+          {
+            "type": "string",
+            "description": "Exact match of the Device operating system version",
+            "name": "os_ver",
+            "in": "query"
+          },
+          {
+            "type": "string",
+            "description": "Exact match of the Device vendor",
+            "in": "query",
+            "name": "vendor"
+          },
+          {
+            "description": "OSI Layer which the device must support",
+            "name": "layers",
+            "in": "query",
+            "type": "string"
+          },
+          {
+            "description": "If true, all fields (except \"q\") must match the Device",
+            "in": "query",
+            "type": "boolean",
+            "default": "false",
+            "name": "matchall"
+          },
+          {
+            "in": "query",
+            "name": "fields",
+            "description": "Comma-separated list of fields to return. Default: ip,dns,name,location,model,os_ver,serial,chassis_id. Any Device table column except snmp_comm is valid (e.g. vendor,os,layers,last_discover,last_macsuck,last_arpnip), and any other name is an error. Each field is returned under the name you gave it. Use \"all\" for every column except snmp_comm, which is never returned. Extra join: device_auth_tag.",
+            "type": "string"
+          },
+          {
+            "name": "seeallcolumns",
+            "type": "boolean",
+            "default": "false",
+            "in": "query",
+            "description": "Deprecated, use fields=all instead. If true and \"fields\" is not given, all columns of the Device will be shown."
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "description": "Maximum number of devices to return. Required, along with \"offset\", if neither \"q\" nor any filter parameter is given.",
+            "type": "string"
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "description": "Number of devices to skip (for paging). Default: 0.",
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "default": {}
+        },
+        "description": "Device Search",
+        "tags": [
+          "Search"
+        ]
+      }
+    },
+    "/api/v1/search/node": {
+      "get": {
+        "responses": {
+          "default": {}
+        },
+        "parameters": [
+          {
+            "type": "string",
+            "name": "q",
+            "required": 1,
+            "description": "MAC Address or IP Address or Hostname (without Domain Suffix) of a Node (supports SQL or \"*\" wildcards)",
+            "in": "query"
+          },
+          {
+            "in": "query",
+            "description": "Partially match the \"q\" parameter (wildcard characters not required)",
+            "name": "partial",
+            "default": "false",
+            "type": "boolean"
+          },
+          {
+            "description": "MAC Address search will include Device Port MACs",
+            "in": "query",
+            "name": "deviceports",
+            "default": "true",
+            "type": "boolean"
+          },
+          {
+            "description": "MAC Address search will include topology context of each sighting's switch port (uplink, neighbor, LAG, node count)",
+            "in": "query",
+            "default": "false",
+            "type": "boolean",
+            "name": "port_context"
+          },
+          {
+            "default": "false",
+            "type": "boolean",
+            "name": "show_vendor",
+            "in": "query",
+            "description": "Include interface Vendor in results"
+          },
+          {
+            "name": "archived",
+            "type": "boolean",
+            "default": "false",
+            "in": "query",
+            "description": "Include archived records in results"
+          },
+          {
+            "in": "query",
+            "description": "Date Range in format \"YYYY-MM-DD to YYYY-MM-DD\"",
+            "type": "string",
+            "default": "1970-01-01 to 2026-12-11",
+            "name": "daterange"
+          },
+          {
+            "description": "Results should NOT be within daterange",
+            "in": "query",
+            "type": "boolean",
+            "default": "false",
+            "name": "age_invert"
+          }
+        ],
+        "tags": [
+          "Search"
+        ],
+        "description": "Node Search"
+      }
+    },
+    "/api/v1/object/device/{ip}/port/{port}/logs": {
+      "get": {
+        "description": "Returns logs rows for a given port",
+        "tags": [
+          "Objects"
+        ],
+        "parameters": [
+          {
+            "name": "ip",
+            "type": "string",
+            "description": "Canonical IP of the Device. Use Search methods to find this.",
+            "in": "path",
+            "required": 1
+          },
+          {
+            "name": "port",
+            "type": "string",
+            "description": "Name of the port. Use the \".../device/{ip}/ports\" method to find these.",
+            "in": "path",
+            "required": 1
+          }
+        ],
+        "responses": {
+          "default": {}
+        }
+      }
+    },
+    "/api/v1/object/device/{ip}/powered_ports": {
+      "get": {
+        "parameters": [
+          {
+            "required": 1,
+            "in": "path",
+            "description": "Canonical IP of the Device. Use Search methods to find this.",
+            "type": "string",
+            "name": "ip"
+          }
+        ],
+        "responses": {
+          "default": {}
+        },
+        "description": "Returns powered_ports rows for a given device",
+        "tags": [
+          "Objects"
+        ]
+      }
+    },
+    "/api/v1/object/device/{ip}/port/{port}/power": {
+      "get": {
+        "tags": [
+          "Objects"
+        ],
+        "description": "Returns the related power table entry for a given port",
+        "responses": {
+          "default": {}
+        },
+        "parameters": [
+          {
+            "required": 1,
+            "in": "path",
+            "description": "Canonical IP of the Device. Use Search methods to find this.",
+            "type": "string",
+            "name": "ip"
+          },
+          {
+            "in": "path",
+            "description": "Name of the port. Use the \".../device/{ip}/ports\" method to find these.",
+            "required": 1,
+            "name": "port",
+            "type": "string"
+          }
+        ]
+      }
+    },
+    "/api/v1/object/device/{ip}/port/{port}/neighbor": {
+      "get": {
+        "responses": {
+          "default": {}
+        },
+        "parameters": [
+          {
+            "description": "Canonical IP of the Device. Use Search methods to find this.",
+            "in": "path",
+            "required": 1,
+            "name": "ip",
+            "type": "string"
+          },
+          {
+            "description": "Name of the port. Use the \".../device/{ip}/ports\" method to find these.",
+            "in": "path",
+            "required": 1,
+            "name": "port",
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "Objects"
+        ],
+        "description": "Returns the related neighbor table entry for a given port"
+      }
+    },
+    "/api/v1/object/device/{ip}/modules": {
+      "get": {
+        "description": "Returns modules rows for a given device",
+        "tags": [
+          "Objects"
+        ],
+        "parameters": [
+          {
+            "name": "ip",
+            "type": "string",
+            "description": "Canonical IP of the Device. Use Search methods to find this.",
+            "in": "path",
+            "required": 1
+          }
+        ],
+        "responses": {
+          "default": {}
+        }
+      }
+    },
+    "/api/v1/object/device/{ip}/nodes": {
+      "get": {
+        "tags": [
+          "Objects"
+        ],
+        "description": "Returns the nodes found on a given Device",
+        "responses": {
+          "default": {}
+        },
+        "parameters": [
+          {
+            "type": "string",
+            "name": "ip",
+            "required": 1,
+            "in": "path",
+            "description": "Canonical IP of the Device. Use Search methods to find this."
+          },
+          {
+            "name": "active_only",
+            "default": "true",
+            "type": "boolean",
+            "in": "query",
+            "description": "Restrict results to active Nodes only"
+          },
+          {
+            "description": "Comma-separated list of related rows to embed in each Node: wireless (node_wireless - SSID, signal, rates), ips (node_ip), netbios (node_nbt), manufacturer (vendor from the OUI). Omitted by default.",
+            "name": "include",
+            "in": "query",
+            "type": "string"
+          },
+          {
+            "in": "query",
+            "description": "Include topology context of each Node's switch port (uplink, neighbor, LAG, node count)",
+            "type": "boolean",
+            "default": "false",
+            "name": "port_context"
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "Objects"
+        ],
+        "description": "Queue a job to store the nodes found on a given Device",
+        "responses": {
+          "default": {}
+        },
+        "parameters": [
+          {
+            "name": "ip",
+            "type": "string",
+            "description": "Canonical IP of the Device. Use Search methods to find this.",
+            "in": "path",
+            "required": 1
+          },
+          {
+            "in": "body",
+            "description": "List of node tuples (port, VLAN, MAC)",
+            "name": "nodes",
+            "schema": {
+              "items": {
+                "type": "object",
+                "properties": {
+                  "port": {
+                    "type": "string"
+                  },
+                  "mac": {
+                    "type": "string"
+                  },
+                  "vlan": {
+                    "default": "1",
+                    "type": "integer"
+                  }
+                }
+              },
+              "type": "array"
+            },
+            "default": "[]"
+          }
+        ]
+      }
+    },
+    "/api/v1/object/device/{ip}/port/{port}/active_nodes_with_age": {
+      "get": {
+        "description": "Returns active_nodes_with_age rows for a given port",
+        "tags": [
+          "Objects"
+        ],
+        "parameters": [
+          {
+            "required": 1,
+            "in": "path",
+            "description": "Canonical IP of the Device. Use Search methods to find this.",
+            "type": "string",
+            "name": "ip"
+          },
+          {
+            "in": "path",
+            "description": "Name of the port. Use the \".../device/{ip}/ports\" method to find these.",
+            "required": 1,
+            "name": "port",
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "default": {}
+        }
+      }
+    },
+    "/api/v1/object/device/{ip}/port/{port}/properties": {
+      "get": {
+        "parameters": [
+          {
+            "description": "Canonical IP of the Device. Use Search methods to find this.",
+            "in": "path",
+            "required": 1,
+            "name": "ip",
+            "type": "string"
+          },
+          {
+            "name": "port",
+            "type": "string",
+            "in": "path",
+            "description": "Name of the port. Use the \".../device/{ip}/ports\" method to find these.",
+            "required": 1
+          }
+        ],
+        "responses": {
+          "default": {}
+        },
+        "description": "Returns the related properties table entry for a given port",
+        "tags": [
+          "Objects"
+        ]
+      }
+    },
+    "/api/v1/object/device/{ip}/ports": {
+      "get": {
+        "parameters": [
+          {
+            "name": "ip",
+            "type": "string",
+            "description": "Canonical IP of the Device. Use Search methods to find this.",
+            "in": "path",
+            "required": 1
+          }
+        ],
+        "responses": {
+          "default": {}
+        },
+        "description": "Returns ports rows for a given device",
+        "tags": [
+          "Objects"
+        ]
+      }
+    },
+    "/api/v1/object/device/{ip}/neighbors": {
+      "get": {
+        "parameters": [
+          {
+            "name": "ip",
+            "type": "string",
+            "in": "path",
+            "description": "Canonical IP of the Device. Use Search methods to find this.",
+            "required": 1
+          },
+          {
+            "name": "scope",
+            "default": "depth",
+            "type": "string",
+            "in": "query",
+            "description": "Scope of results, either \"all\", \"cloud\" (LLDP cloud), or \"depth\" (uses hops)"
+          },
+          {
+            "in": "query",
+            "description": "When specifying Scope \"depth\", this is the number of hops",
+            "default": "1",
+            "type": "string",
+            "name": "hops"
+          },
+          {
+            "type": "string",
+            "name": "vlan",
+            "in": "query",
+            "description": "Limit results to devices carrying this numeric VLAN ID"
+          }
+        ],
+        "responses": {
+          "default": {}
+        },
+        "description": "Returns layer 2 neighbor relation data for a given device",
+        "tags": [
+          "Objects"
+        ]
+      }
+    },
+    "/api/v1/search/vlan": {
+      "get": {
+        "parameters": [
+          {
+            "type": "string",
+            "name": "q",
+            "required": 1,
+            "description": "VLAN name or number",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "default": {}
+        },
+        "description": "VLAN Search",
+        "tags": [
+          "Search"
+        ]
+      }
+    },
+    "/api/v1/search/port": {
+      "get": {
+        "parameters": [
+          {
+            "name": "q",
+            "type": "string",
+            "in": "query",
+            "description": "Port name, VLAN, or MAC address",
+            "required": 1
+          },
+          {
+            "description": "Search for a partial match on parameter \"q\"",
+            "in": "query",
+            "default": "true",
+            "type": "boolean",
+            "name": "partial"
+          },
+          {
+            "in": "query",
+            "description": "Include uplinks in results",
+            "name": "uplink",
+            "type": "boolean",
+            "default": "false"
+          },
+          {
+            "type": "boolean",
+            "default": "false",
+            "name": "descr",
+            "description": "Search in the Port Description field",
+            "in": "query"
+          },
+          {
+            "in": "query",
+            "description": "Only Ethernet type interfaces in results",
+            "name": "ethernet",
+            "default": "true",
+            "type": "boolean"
+          }
+        ],
+        "responses": {
+          "default": {}
+        },
+        "description": "Port Search",
+        "tags": [
+          "Search"
+        ]
+      }
+    },
+    "/api/v1/object/device/{ip}/port/{port}/port_vlans": {
+      "get": {
+        "parameters": [
+          {
+            "description": "Canonical IP of the Device. Use Search methods to find this.",
+            "in": "path",
+            "required": 1,
+            "name": "ip",
+            "type": "string"
+          },
+          {
+            "required": 1,
+            "description": "Name of the port. Use the \".../device/{ip}/ports\" method to find these.",
+            "in": "path",
+            "type": "string",
+            "name": "port"
+          }
+        ],
+        "responses": {
+          "default": {}
+        },
+        "description": "Returns port_vlans rows for a given port",
+        "tags": [
+          "Objects"
+        ]
+      }
+    },
+    "/api/v1/object/device/{ip}/ssids": {
+      "get": {
+        "parameters": [
+          {
+            "type": "string",
+            "name": "ip",
+            "required": 1,
+            "in": "path",
+            "description": "Canonical IP of the Device. Use Search methods to find this."
+          }
+        ],
+        "responses": {
+          "default": {}
+        },
+        "description": "Returns ssids rows for a given device",
+        "tags": [
+          "Objects"
+        ]
+      }
+    },
+    "/api/v1/object/device/{ip}/device_ips": {
+      "get": {
+        "tags": [
+          "Objects"
+        ],
+        "description": "Returns device_ips rows for a given device",
+        "responses": {
+          "default": {}
+        },
+        "parameters": [
+          {
+            "required": 1,
+            "in": "path",
+            "description": "Canonical IP of the Device. Use Search methods to find this.",
+            "type": "string",
+            "name": "ip"
+          }
+        ]
+      }
+    }
+  }
+}

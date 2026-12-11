@@ -37,4 +37,4 @@ def test_webui_connector_configuration_and_mcp_discovery():
     saved = request('/api/v1/configs/connectors', token=token)['TOOL_SERVER_CONNECTIONS']
     assert any(c['info']['id'] == 'netdisco' and c['config']['enable'] for c in saved)
     specs = request('/api/v1/tools/id/server:mcp:netdisco/specs', token=token)['specs']
-    assert {s['name'] for s in specs} == {'device_info', 'device_ports', 'search_mac', 'search_ip'}
+    assert {s['name'] for s in specs} >= {'device_info', 'device_ports', 'search_mac', 'search_ip', 'search_device', 'search_node', 'search_port', 'search_vlan'}
