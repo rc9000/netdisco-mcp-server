@@ -101,6 +101,9 @@ Run tests with `pytest`. Core feature tests are in `tests/specification`; other 
 
 ## Deploy the standalone MCP container
 
+For OpenShift, follow the [OpenShift deployment guide](README_OPENSHIFT.md).
+The server supports a namespace-assigned UID and a read-only root filesystem.
+
 GitHub Actions publishes the root Dockerfile to `ghcr.io/rc9000/netdisco-mcp-server`
 on pushes to `main`. You can also run **Publish MCP image** manually on `main`.
 Each build publishes `latest` and `sha-<full-commit-sha>` for Linux amd64 and arm64.
